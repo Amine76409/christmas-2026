@@ -21,6 +21,7 @@ from musique import Musique
 from options import lire_options
 from reglages import BG, COLS, FPS, ROWS, TAILLE_LETTRE
 from rendu import Lettres
+from souvenirs import Souvenirs
 
 
 class App:
@@ -42,11 +43,15 @@ class App:
                         "e": lambda: self.dire(self.element("Sapin").exploser(self.monde)),
                         "a": lambda: self.changer("Aurore"),
                         "s": lambda: self.dire(self.musique.suivante(self.monde.t)),
+                        "x": lambda: self.dire(self.souvenirs.photo(self.image)),
+                        "g": lambda: self.dire(self.souvenirs.filmer()),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
         self.depart = self.avant = (0, 0)
         self.monde = Monde()
         self.musique = Musique()
+        self.souvenirs = Souvenirs()
+        self.image = None         # la dernière image affichée
         self.scene = Scene(COLS, ROWS)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
         # La souris : tirer = tourner, molette = zoomer
@@ -108,7 +113,10 @@ class App:
             element.dessiner(self.scene, self.monde)
 
     def afficher(self):
-        self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, self.scene.fond(self.taille)))
+        fond = self.scene.fond(self.taille)
+        self.image = self.lettres.image(self.scene.chars, self.scene.color, fond)
+        self.photo.paste(self.image)
+        self.souvenirs.image(self.image)
 
     def tick(self):
         debut = time.perf_counter()
