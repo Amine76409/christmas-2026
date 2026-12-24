@@ -7,6 +7,7 @@ class Monde:
     def __init__(self):
         self.debut = time.perf_counter()
         self.t = 0.0          # temps écoulé, en secondes
+        self.neige = 1.0      # force de la neige (0 = il ne neige pas)
         self.dt = 0.0         # temps depuis l'image d'avant
 
     def avancer(self):

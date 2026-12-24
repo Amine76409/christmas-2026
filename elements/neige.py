@@ -21,6 +21,7 @@ class Neige:
 
     def dessiner(self, scene, monde):
         _, n, chute, vent = TEMPS[self.numero]
+        monde.neige = n / 500
         p, v = self.pts, self.v
         p[:, 1] -= chute * v * monde.dt
         p[:, 0] += (vent * v + 0.08 * np.sin(monde.t * 1.5 + v * 20)) * monde.dt
