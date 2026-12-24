@@ -9,6 +9,7 @@ from elements.pere_noel import PereNoel
 from elements.train import Train
 from elements.bonhomme import Bonhomme
 from elements.feux import Feux
+from elements.message import Message
 
 ELEMENTS = [
     Sol,
@@ -19,6 +20,7 @@ ELEMENTS = [
     Train,
     Bonhomme,
     Boules,
+    Message,
     Etoile,
     Neige,
     Feux,

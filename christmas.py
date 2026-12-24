@@ -34,6 +34,7 @@ class App:
         self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres"),
                         "n": lambda: self.changer("Neige"),
                         "f": lambda: self.changer("Feux"),
+                        "v": lambda: self.changer("Message"),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
         self.depart = self.avant = (0, 0)
