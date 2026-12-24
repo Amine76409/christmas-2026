@@ -35,6 +35,7 @@ class App:
                         "n": lambda: self.changer("Neige"),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
+        self.depart = self.avant = (0, 0)
         self.monde = Monde()
         self.scene = Scene(COLS, ROWS)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
@@ -75,6 +76,11 @@ class App:
 
     def on_lacher(self, event):
         self.scene.camera.tenue = False
+        # Un clic sans bouger : on essaie d'ouvrir un cadeau
+        if abs(event.x - self.depart[0]) + abs(event.y - self.depart[1]) < 6:
+            colonne, ligne = event.x / self.lettres.larg, event.y / self.lettres.haut
+            if self.element("Cadeaux").clic(colonne, ligne, self.scene, self.monde):
+                self.dire("SURPRISE !")
 
     def dessiner(self):
         self.scene.vider()
