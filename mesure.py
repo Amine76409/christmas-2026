@@ -32,7 +32,8 @@ if __name__ == "__main__":
     def tout():
         scene.vider()
         for e in elements:
-            e.dessiner(scene, monde)
+            if not getattr(e, "APRES", False):
+                e.dessiner(scene, monde)
         scene.finir()
 
     print("-" * 24)

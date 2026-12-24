@@ -47,6 +47,8 @@ class Scene:
 
     def vider(self):
         self.halo[:] = 0
+        # La lune éclaire le ciel
+        self.halo[round(self.rows * 0.17), round(self.cols * 0.43)] = (255, 240, 190)
         self.chars[:] = 0
         self.color[:] = 0
         self.libre[:] = True

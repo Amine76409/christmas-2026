@@ -77,9 +77,13 @@ class App:
 
     def dessiner(self):
         self.scene.vider()
+        a_plat = [e for e in self.elements if getattr(e, "APRES", False)]
         for element in self.elements:
-            element.dessiner(self.scene, self.monde)
+            if element not in a_plat:
+                element.dessiner(self.scene, self.monde)
         self.scene.finir()
+        for element in a_plat:
+            element.dessiner(self.scene, self.monde)
 
     def afficher(self):
         self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, self.scene.fond(self.taille)))

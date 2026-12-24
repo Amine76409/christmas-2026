@@ -4,6 +4,7 @@ from elements.decorations import Boules, Cadeaux, Etoile, Guirlande
 from elements.neige import Neige
 from elements.sapin import Sapin, Sol
 from elements.lumieres import Lumieres
+from elements.ciel import Ciel
 
 ELEMENTS = [
     Sol,
@@ -14,4 +15,5 @@ ELEMENTS = [
     Boules,
     Etoile,
     Neige,
+    Ciel,
 ]
