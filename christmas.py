@@ -31,7 +31,8 @@ class App:
         self.toile = tk.Label(self.root, image=self.photo, bd=0, bg=BG)
         self.toile.pack()
         # Les touches : chaque lettre lance une action
-        self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres")}
+        self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres"),
+                        "n": lambda: self.changer("Neige")}
         self.root.bind("<Key>", self.on_touche)
         self.monde = Monde()
         self.scene = Scene(COLS, ROWS)
@@ -76,10 +77,9 @@ class App:
 
     def dessiner(self):
         self.scene.vider()
-        for element in self.elements[:-1]:
+        for element in self.elements:
             element.dessiner(self.scene, self.monde)
         self.scene.finir()
-        self.elements[-1].dessiner(self.scene, self.monde)      # la neige, à plat
 
     def afficher(self):
         self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, self.scene.fond(self.taille)))
