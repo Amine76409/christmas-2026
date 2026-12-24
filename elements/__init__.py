@@ -8,6 +8,7 @@ from elements.ciel import Ciel
 from elements.pere_noel import PereNoel
 from elements.train import Train
 from elements.bonhomme import Bonhomme
+from elements.feux import Feux
 
 ELEMENTS = [
     Sol,
@@ -20,6 +21,7 @@ ELEMENTS = [
     Boules,
     Etoile,
     Neige,
+    Feux,
     PereNoel,
     Ciel,
 ]
