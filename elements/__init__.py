@@ -10,6 +10,7 @@ from elements.train import Train
 from elements.bonhomme import Bonhomme
 from elements.feux import Feux
 from elements.message import Message
+from elements.compteur import Compteur
 
 ELEMENTS = [
     Sol,
@@ -26,4 +27,5 @@ ELEMENTS = [
     Feux,
     PereNoel,
     Ciel,
+    Compteur,
 ]
