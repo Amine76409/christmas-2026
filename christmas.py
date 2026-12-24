@@ -86,3 +86,22 @@ def build_garland(n=2500):
     pts = np.stack([r * np.cos(a), y, r * np.sin(a)], axis=1)
     col = np.tile([220, 30, 40], (n, 1))
     return pts, col, s
+
+
+def build_gifts():
+    """Des cadeaux (cubes) autour du pied du sapin."""
+    colors = [(200, 30, 40), (40, 80, 200), (120, 50, 180), (30, 140, 90), (210, 160, 40)]
+    pts, col = [], []
+    for i, color in enumerate(colors):
+        a = i * 2 * math.pi / len(colors) + 0.4
+        cx, cz = 0.95 * math.cos(a), 0.95 * math.sin(a)
+        size = rng.uniform(0.12, 0.18)
+        p = rng.uniform(-1, 1, (700, 3))
+        face = rng.integers(0, 3, 700)            # on met chaque point sur une face
+        p[np.arange(700), face] = np.sign(p[np.arange(700), face])
+        ribbon = (np.abs(p[:, 0]) < 0.15) | (np.abs(p[:, 2]) < 0.15)
+        c = np.where(ribbon[:, None], np.array([240, 220, 120]), np.array(color))
+        p = p * size + np.array([cx, size, cz])
+        pts.append(p)
+        col.append(c)
+    return np.vstack(pts), np.vstack(col)
