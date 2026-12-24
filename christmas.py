@@ -188,3 +188,8 @@ def render(t):
         k = int(np.clip((t - T_GIFTS) / 1.2, 0, 1) * len(GIFTS[0]))
         c, r, d, x, z = project(GIFTS[0][:k], angle)
         layers.append((c, r, d, GIFTS[1][:k], light(x, z)))
+
+    if t > T_BALLS:
+        shown = BALLS[2] < (t - T_BALLS) * 12           # 12 boules par seconde
+        c, r, d, x, z = project(BALLS[0][shown], angle)
+        layers.append((c, r, d, BALLS[1][shown], light(x, z) * 1.1))
