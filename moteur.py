@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from reglages import SHADES
+from reglages import SHADES, SPIN
 
 LUMIERE = np.array([0.45, 0.55, -0.70], np.float32)       # d'où vient la lumière
 LETTRES = np.array([ord(c) - 32 for c in SHADES], np.uint8)
@@ -15,6 +15,22 @@ class Camera:
         self.angle = 0.0          # tour autour du sapin
         self.hauteur = 0.45       # 0 = de face, 1 = d'en haut
         self.zoom = 1.0
+        self.vitesse = SPIN       # tours automatiques
+        self.tenue = False        # True = on la tient avec la souris
+
+    def avancer(self, dt):
+        if not self.tenue:
+            self.angle += self.vitesse * dt
+            # Après un lancer, elle ralentit et reprend sa vitesse normale
+            self.vitesse += (SPIN - self.vitesse) * min(1, dt * 0.8)
+
+    def glisser(self, dx, dy, dt):
+        self.angle += dx * 0.008
+        self.vitesse = dx * 0.008 / max(dt, 0.01)
+        self.hauteur = min(1.3, max(-0.05, self.hauteur + dy * 0.004))
+
+    def zoomer(self, sens):
+        self.zoom = min(3.0, max(0.5, self.zoom * (1.12 if sens > 0 else 1 / 1.12)))
 
 
 class Scene:

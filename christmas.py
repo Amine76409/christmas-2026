@@ -16,7 +16,7 @@ from PIL import ImageTk
 from elements import ELEMENTS
 from monde import Monde
 from moteur import Scene
-from reglages import BG, COLS, FPS, ROWS, SPIN, TAILLE_LETTRE
+from reglages import BG, COLS, FPS, ROWS, TAILLE_LETTRE
 from rendu import Lettres
 
 
@@ -33,8 +33,27 @@ class App:
         self.monde = Monde()
         self.scene = Scene(COLS, ROWS)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
+        # La souris : tirer = tourner, molette = zoomer
+        self.toile.bind("<Button-1>", self.on_appui)
+        self.toile.bind("<B1-Motion>", self.on_tirer)
+        self.toile.bind("<ButtonRelease-1>", self.on_lacher)
+        self.root.bind("<MouseWheel>", lambda e: self.scene.camera.zoomer(e.delta))
+        self.root.bind("<Button-4>", lambda e: self.scene.camera.zoomer(1))       # Linux
+        self.root.bind("<Button-5>", lambda e: self.scene.camera.zoomer(-1))
         self.tick()
         self.root.mainloop()
+
+    def on_appui(self, event):
+        self.scene.camera.tenue = True
+        self.scene.camera.vitesse = 0
+        self.depart = self.avant = (event.x, event.y)
+
+    def on_tirer(self, event):
+        self.scene.camera.glisser(event.x - self.avant[0], event.y - self.avant[1], self.monde.dt)
+        self.avant = (event.x, event.y)
+
+    def on_lacher(self, event):
+        self.scene.camera.tenue = False
 
     def dessiner(self):
         self.scene.vider()
@@ -49,7 +68,7 @@ class App:
     def tick(self):
         debut = time.perf_counter()
         self.monde.avancer()
-        self.scene.camera.angle = self.monde.t * SPIN
+        self.scene.camera.avancer(self.monde.dt)
         self.dessiner()
         self.afficher()
         passe = time.perf_counter() - debut
