@@ -178,3 +178,8 @@ def render(t):
         keep = rng.random(len(GROUND[0])) < np.clip((t - T_GROUND) / 1.0, 0, 1)
         c, r, d, x, z = project(GROUND[0][keep], angle)
         layers.append((c, r, d, GROUND[1][keep], np.full(len(c), 0.8)))
+
+    if t > T_GARLAND:
+        shown = GARLAND[2] < (t - T_GARLAND) / 2.0       # elle se déroule du haut vers le bas
+        c, r, d, x, z = project(GARLAND[0][shown], angle)
+        layers.append((c, r, d, GARLAND[1][shown], light(x, z)))
