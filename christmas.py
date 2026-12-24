@@ -198,3 +198,10 @@ def render(t):
         pulse = 0.85 + 0.15 * math.sin(t * 4)
         c, r, d, x, z = project(STAR[0], angle, spin=False)
         layers.append((c, r, d - 1, STAR[1], np.full(len(c), pulse)))
+
+    chars = np.full((ROWS, COLS), " ")
+    color = np.zeros((ROWS, COLS, 3))
+    zbuf = np.full((ROWS, COLS), np.inf)
+
+
+    return chars, color
