@@ -5,6 +5,7 @@ Le sapin pousse, puis la neige au sol, l'étoile, la guirlande,
 les cadeaux et les boules apparaissent les uns après les autres.
 
 Lancer :  python christmas.py
+Options : python christmas.py --message "Joyeux Noël Maman"
 Quitter : touche Échap (ou fermer la fenêtre)
 """
 
@@ -17,12 +18,13 @@ from elements import ELEMENTS
 from monde import Monde
 from moteur import Scene
 from musique import Musique
+from options import lire_options
 from reglages import BG, COLS, FPS, ROWS, TAILLE_LETTRE
 from rendu import Lettres
 
 
 class App:
-    def __init__(self):
+    def __init__(self, options):
         self.root = tk.Tk()
         self.root.title("Christmas Tree 2026")
         self.root.configure(bg=BG)
@@ -54,6 +56,10 @@ class App:
         self.root.bind("<MouseWheel>", lambda e: self.scene.camera.zoomer(e.delta))
         self.root.bind("<Button-4>", lambda e: self.scene.camera.zoomer(1))       # Linux
         self.root.bind("<Button-5>", lambda e: self.scene.camera.zoomer(-1))
+        if options.message.strip():
+            self.element("Message").ecrire(options.message.upper().strip() + "  ")
+        if options.vite:
+            self.monde.debut -= 13
         self.tick()
         self.root.mainloop()
         self.musique.arreter()
@@ -116,4 +122,4 @@ class App:
 
 
 if __name__ == "__main__":
-    App()
+    App(lire_options())
