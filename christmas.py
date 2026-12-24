@@ -75,3 +75,14 @@ def build_star(n=500):
     pts = np.stack([r * np.sin(a), 1.80 + r * np.cos(a), np.zeros(n)], axis=1)
     col = np.tile([255, 210, 60], (n, 1))
     return pts, col
+
+
+def build_garland(n=2500):
+    """Une spirale rouge qui descend autour du sapin."""
+    s = np.linspace(0, 1, n)                      # 0 = en haut, 1 = en bas
+    y = 1.60 - s * 1.35
+    a = s * 5 * 2 * math.pi
+    r = tree_radius(y) + 0.03
+    pts = np.stack([r * np.cos(a), y, r * np.sin(a)], axis=1)
+    col = np.tile([220, 30, 40], (n, 1))
+    return pts, col, s
