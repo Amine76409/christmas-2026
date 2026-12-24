@@ -16,6 +16,7 @@ from PIL import ImageTk
 from elements import ELEMENTS
 from monde import Monde
 from moteur import Scene
+from musique import Musique
 from reglages import BG, COLS, FPS, ROWS, TAILLE_LETTRE
 from rendu import Lettres
 
@@ -38,10 +39,12 @@ class App:
                         "m": lambda: self.changer("Sapin"),
                         "e": lambda: self.dire(self.element("Sapin").exploser(self.monde)),
                         "a": lambda: self.changer("Aurore"),
+                        "s": lambda: self.dire(self.musique.suivante(self.monde.t)),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
         self.depart = self.avant = (0, 0)
         self.monde = Monde()
+        self.musique = Musique()
         self.scene = Scene(COLS, ROWS)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
         # La souris : tirer = tourner, molette = zoomer
@@ -53,6 +56,7 @@ class App:
         self.root.bind("<Button-5>", lambda e: self.scene.camera.zoomer(-1))
         self.tick()
         self.root.mainloop()
+        self.musique.arreter()
 
     def on_touche(self, event):
         action = self.touches.get(event.keysym.lower())
