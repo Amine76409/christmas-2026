@@ -1,7 +1,7 @@
 """Tous les réglages du sapin, au même endroit."""
 
 COLS, ROWS = 170, 60      # taille de l'image en caractères
-FPS = 20                  # images par seconde
+FPS = 30                  # images par seconde
 SPIN = 0.5                # vitesse de rotation (radians par seconde)
 TAILLE_LETTRE = 12        # hauteur des lettres, en pixels
 BG = "#03040a"

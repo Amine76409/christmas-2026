@@ -8,6 +8,7 @@ Lancer :  python christmas.py
 Quitter : touche Échap (ou fermer la fenêtre)
 """
 
+import time
 import tkinter as tk
 
 from PIL import ImageTk
@@ -46,12 +47,13 @@ class App:
         self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, BG))
 
     def tick(self):
+        debut = time.perf_counter()
+        self.monde.avancer()
         self.scene.camera.angle = self.monde.t * SPIN
         self.dessiner()
         self.afficher()
-        self.monde.t += 1 / FPS
-        self.monde.dt = 1 / FPS
-        self.root.after(int(1000 / FPS), self.tick)
+        passe = time.perf_counter() - debut
+        self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
 
 if __name__ == "__main__":

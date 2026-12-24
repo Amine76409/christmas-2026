@@ -1,7 +1,16 @@
 """Ce que tous les éléments partagent : l'heure, le vent..."""
 
+import time
+
 
 class Monde:
     def __init__(self):
+        self.debut = time.perf_counter()
         self.t = 0.0          # temps écoulé, en secondes
         self.dt = 0.0         # temps depuis l'image d'avant
+
+    def avancer(self):
+        """Suit la vraie horloge : même vitesse sur tous les PC."""
+        t = time.perf_counter() - self.debut
+        self.dt = min(t - self.t, 0.1)
+        self.t = t
