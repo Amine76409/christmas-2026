@@ -245,4 +245,13 @@ class App:
                             font=FONT, bd=0, highlightthickness=0, wrap="none")
         self.text.pack(padx=10, pady=10)
         self.root.bind("<Escape>", lambda e: self.root.destroy())
+        self.tags = set()
         self.root.mainloop()
+
+    def tag_for(self, r, g, b):
+        """Une couleur = un tag tkinter (créé une seule fois)."""
+        name = "#%02x%02x%02x" % (r, g, b)
+        if name not in self.tags:
+            self.text.tag_configure(name, foreground=name)
+            self.tags.add(name)
+        return name
