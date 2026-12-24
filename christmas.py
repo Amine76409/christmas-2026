@@ -27,3 +27,6 @@ T_STAR = 3.5      # l'étoile
 T_GARLAND = 4.5   # la guirlande
 T_GIFTS = 6.5     # les cadeaux
 T_BALLS = 8.0     # les boules
+
+SHADES = " .:-=+*#%@"     # du plus sombre au plus clair
+rng = np.random.default_rng(2026)
