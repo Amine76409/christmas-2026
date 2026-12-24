@@ -50,3 +50,10 @@ def build_tree(n=9000):
     pts = np.stack([r * np.cos(a), y, r * np.sin(a)], axis=1)
     green = rng.uniform(0.6, 1.0, n)[:, None]
     col = np.array([40, 190, 70]) * green + np.array([10, 10, 10])
+    # Le tronc
+    m = 600
+    ty = rng.uniform(0.0, 0.2, m)
+    ta = rng.uniform(0, 2 * math.pi, m)
+    trunk = np.stack([0.08 * np.cos(ta), ty, 0.08 * np.sin(ta)], axis=1)
+    tcol = np.tile([110, 70, 40], (m, 1))
+    return np.vstack([pts, trunk]), np.vstack([col, tcol])
