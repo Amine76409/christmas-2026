@@ -183,3 +183,8 @@ def render(t):
         shown = GARLAND[2] < (t - T_GARLAND) / 2.0       # elle se déroule du haut vers le bas
         c, r, d, x, z = project(GARLAND[0][shown], angle)
         layers.append((c, r, d, GARLAND[1][shown], light(x, z)))
+
+    if t > T_GIFTS:
+        k = int(np.clip((t - T_GIFTS) / 1.2, 0, 1) * len(GIFTS[0]))
+        c, r, d, x, z = project(GIFTS[0][:k], angle)
+        layers.append((c, r, d, GIFTS[1][:k], light(x, z)))
