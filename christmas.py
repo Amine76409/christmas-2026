@@ -65,3 +65,13 @@ def build_ground(n=3500):
     pts = np.stack([r * np.cos(a), np.zeros(n), r * np.sin(a)], axis=1)
     col = np.tile([200, 210, 225], (n, 1)) * rng.uniform(0.7, 1.0, n)[:, None]
     return pts, col
+
+
+def build_star(n=500):
+    """Étoile à 5 branches (toujours face à nous)."""
+    a = rng.uniform(0, 2 * math.pi, n)
+    branch = np.abs(np.cos(a * 5 / 2))            # 1 sur les pointes
+    r = rng.uniform(0, 1, n) * (0.06 + 0.10 * branch ** 3)
+    pts = np.stack([r * np.sin(a), 1.80 + r * np.cos(a), np.zeros(n)], axis=1)
+    col = np.tile([255, 210, 60], (n, 1))
+    return pts, col
