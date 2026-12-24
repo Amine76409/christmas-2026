@@ -219,5 +219,11 @@ def render(t):
         level = np.clip((lum * (len(SHADES) - 1)).astype(int), 1, len(SHADES) - 1)
         chars[r, c] = np.array(list(SHADES))[level]
 
+    # La neige qui tombe (derrière le sapin seulement si la case est vide)
+    SNOW[:, 1] += SNOW[:, 2] / FPS
+    SNOW[:, 0] += np.sin(t + SNOW[:, 2]) * 0.1
+    fallen = SNOW[:, 1] >= ROWS
+    SNOW[fallen, 1] = 0
+    SNOW[fallen, 0] = rng.uniform(0, COLS, fallen.sum())
 
     return chars, color
