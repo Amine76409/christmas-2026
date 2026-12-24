@@ -246,6 +246,8 @@ class App:
         self.text.pack(padx=10, pady=10)
         self.root.bind("<Escape>", lambda e: self.root.destroy())
         self.tags = set()
+        self.t = 0.0
+        self.tick()
         self.root.mainloop()
 
     def tag_for(self, r, g, b):
@@ -255,3 +257,29 @@ class App:
             self.text.tag_configure(name, foreground=name)
             self.tags.add(name)
         return name
+
+    def tick(self):
+        chars, color = render(self.t)
+        # On arrondit les couleurs pour ne pas créer des milliers de tags
+        q = (np.clip(color, 0, 255) // 20 * 20 + 10).clip(0, 255).astype(int)
+
+        # On regroupe les caractères qui ont la même couleur (plus rapide)
+        args = []
+        for row in range(ROWS):
+            run, run_tag = "", None
+            for col in range(COLS):
+                tag = self.tag_for(*q[row, col])
+                if tag != run_tag and run:
+                    args += [run, run_tag]
+                    run = ""
+                run_tag = tag
+                run += chars[row, col]
+            args += [run + "\n", run_tag]
+
+        self.text.config(state="normal")
+        self.text.delete("1.0", "end")
+        self.text.insert("1.0", *args)
+        self.text.config(state="disabled")
+
+        self.t += 1 / FPS
+        self.root.after(int(1000 / FPS), self.tick)
