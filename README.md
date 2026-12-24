@@ -12,3 +12,13 @@ python christmas.py
 ```
 
 Touche **Échap** pour quitter.
+
+## Comment ça marche
+
+- Chaque objet (sapin, sol, étoile, guirlande, cadeaux, boules) est un nuage de **points 3D**.
+- À chaque image, on fait **tourner** les points autour de l'axe vertical, puis on les **projette** sur une grille de caractères.
+- Un **z-buffer** garde le point le plus proche dans chaque case.
+- La luminosité choisit le caractère (` .:-=+*#%@`) et la couleur vient de l'objet.
+- L'affichage se fait dans une fenêtre `tkinter`.
+
+Tu peux changer les réglages en haut de `christmas.py` (`SPIN`, `FPS`, `COLS`, `ROWS`, les temps d'apparition…).
