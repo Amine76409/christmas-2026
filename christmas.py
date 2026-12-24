@@ -12,3 +12,10 @@ import math
 import tkinter as tk
 
 import numpy as np
+
+# ---------------- Réglages ----------------
+COLS, ROWS = 160, 60      # taille de l'image en caractères
+FPS = 20                  # images par seconde
+SPIN = 0.5                # vitesse de rotation (radians par seconde)
+FONT = ("Consolas", 8)
+BG = "#03040a"
