@@ -18,6 +18,8 @@ class Sapin:
         self.formes = [(self.pts, self.col, self.nor)] + [self.preparer(f) for _, f in FORMES[1:]]
         self.avant = self.formes[0]
         self.debut = -99.0
+        self.boum = -99.0
+        self.vitesses = np.zeros_like(self.pts)
         self.retard = rng.random(len(self.pts))[:, None] * 0.8
 
     def preparer(self, fabriquer):
@@ -25,6 +27,13 @@ class Sapin:
         nor = pts / (np.linalg.norm(pts, axis=1, keepdims=True) + 1e-6)
         col = np.array(couleur, np.float32) * rng.uniform(0.7, 1.0, (len(pts), 1))
         return (pts + CENTRE).astype(np.float32), col.astype(np.float32), nor.astype(np.float32)
+
+    def exploser(self, monde):
+        """Boum ! Tous les points partent, puis reviennent tout seuls."""
+        self.boum = monde.t
+        self.vitesses = rng.normal(0, 1.0, self.pts.shape) + self.nor * 1.2
+        monde.eclat = 0.9
+        return "BOUM !"
 
     def suivant(self, monde):
         self.avant = self.maintenant(monde)
@@ -55,8 +64,18 @@ class Sapin:
         pousse = np.clip((monde.t - T_TREE) / 2.5, 0, 1) ** 0.7
         if pousse > 0:
             pts, col, nor = self.maintenant(monde)
+            if FORMES[monde.forme][0] == "2026" and np.cos(scene.camera.angle) < 0:
+                pts = pts * [-1, 1, 1]                    # vu de dos, on retourne le texte
+            age = monde.t - self.boum
+            if age < 3:
+                # Loin très vite, une petite pause, puis le film à l'envers
+                loin = (1 - np.exp(-age * 5)) * np.clip((3 - age) / 1.4, 0, 1) ** 2
+                pts = pts + self.vitesses * loin * 0.9
+                pts[:, 1] = np.abs(pts[:, 1])
             scene.points(pts * pousse, col, scene.eclairer(nor))
         # Les décorations s'envolent quand ce n'est plus un sapin
+        if monde.t - self.boum < 2.2:
+            return
         but = 0.0 if monde.forme == 0 and monde.t - self.debut > 1.6 or monde.forme == 0 and self.debut < 0 else 1.0
         monde.eclat += (but - monde.eclat) * min(1, monde.dt * 3.5)
 
