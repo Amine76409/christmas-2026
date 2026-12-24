@@ -47,3 +47,4 @@ class Lumieres:
         ok = self.place < (monde.t - T_GARLAND) / 2.0
         couleurs, force = self.allumer(monde)
         scene.points(self.pts[ok], couleurs[ok], force[ok], avance=0.08, lettre="@")
+        scene.briller(self.pts[ok], couleurs[ok], force[ok] * 0.8)

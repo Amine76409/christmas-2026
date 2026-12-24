@@ -3,8 +3,9 @@
 import math
 
 import numpy as np
+from PIL import Image, ImageFilter
 
-from reglages import SHADES, SPIN
+from reglages import BG, SHADES, SPIN
 
 LUMIERE = np.array([0.45, 0.55, -0.70], np.float32)       # d'où vient la lumière
 LETTRES = np.array([ord(c) - 32 for c in SHADES], np.uint8)
@@ -41,8 +42,11 @@ class Scene:
         self.color = np.zeros((rows, cols, 3), np.float32)
         self.libre = np.ones((rows, cols), bool)          # cases encore vides
         self.paquets = []
+        # Le halo : une petite image floue derrière les lettres
+        self.halo = np.zeros((rows, cols // 2, 3), np.float32)
 
     def vider(self):
+        self.halo[:] = 0
         self.chars[:] = 0
         self.color[:] = 0
         self.libre[:] = True
@@ -87,6 +91,27 @@ class Scene:
         ok = (col >= 0) & (col < self.cols) & (lig >= 0) & (lig < self.rows) & (prof > 0.4)
         self.paquets.append((col[ok].astype(np.int32), lig[ok].astype(np.int32), prof[ok] - avance,
                              (couleurs * lum[:, None])[ok], lettres[ok]))
+
+    def briller(self, pts, couleurs, force, fixe=False):
+        """Ces points éclairent l'air autour d'eux."""
+        if len(pts) == 0:
+            return
+        col, lig, _ = self.projeter(pts, fixe)
+        c, l = (col / 2).astype(int), lig.astype(int)
+        ok = (c >= 0) & (c < self.halo.shape[1]) & (l >= 0) & (l < self.rows)
+        lumiere = np.broadcast_to(couleurs, (len(pts), 3)) * np.broadcast_to(force, len(pts))[:, None]
+        np.add.at(self.halo, (l[ok], c[ok]), lumiere[ok])
+
+    def fond(self, taille):
+        """L'image derrière les lettres : couleur de la nuit + halos flous."""
+        brut = Image.fromarray(np.clip(self.halo, 0, 255).astype(np.uint8))
+        serre = np.asarray(brut.filter(ImageFilter.GaussianBlur(1.2)), np.float32)
+        large = np.asarray(brut.filter(ImageFilter.GaussianBlur(5)), np.float32)
+        nuit = np.array([int(BG[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+        # Derrière chaque lettre, un peu de sa couleur
+        teinte = (self.color[:, : 2 * brut.width : 2] + self.color[:, 1 : 2 * brut.width : 2]) * 0.17
+        image = np.clip(nuit + teinte + serre * 1.6 + large * 3.0, 0, 255).astype(np.uint8)
+        return Image.fromarray(image).resize(taille, Image.BICUBIC)
 
     def finir(self):
         """Dessine tout du plus loin au plus proche : le plus proche gagne."""

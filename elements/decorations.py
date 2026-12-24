@@ -49,3 +49,4 @@ class Etoile:
         if monde.t > T_STAR:
             eclat = 0.85 + 0.15 * math.sin(monde.t * 4)
             scene.points(self.pts, self.col, eclat, fixe=True, avance=1.0)
+            scene.briller(self.pts[::12], (255, 200, 70), eclat * 0.5, fixe=True)

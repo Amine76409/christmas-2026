@@ -26,7 +26,8 @@ class App:
         self.root.title("Christmas Tree 2026")
         self.root.configure(bg=BG)
         self.lettres = Lettres(TAILLE_LETTRE)
-        self.photo = ImageTk.PhotoImage("RGB", (COLS * self.lettres.larg, ROWS * self.lettres.haut))
+        self.taille = (COLS * self.lettres.larg, ROWS * self.lettres.haut)
+        self.photo = ImageTk.PhotoImage("RGB", self.taille)
         self.toile = tk.Label(self.root, image=self.photo, bd=0, bg=BG)
         self.toile.pack()
         # Les touches : chaque lettre lance une action
@@ -81,7 +82,7 @@ class App:
         self.elements[-1].dessiner(self.scene, self.monde)      # la neige, à plat
 
     def afficher(self):
-        self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, BG))
+        self.photo.paste(self.lettres.image(self.scene.chars, self.scene.color, self.scene.fond(self.taille)))
 
     def tick(self):
         debut = time.perf_counter()
