@@ -130,3 +130,7 @@ STAR = build_star()
 GARLAND = build_garland()
 GIFTS = build_gifts()
 BALLS = build_balls()
+
+# La neige qui tombe (en coordonnées écran)
+SNOW = np.stack([rng.uniform(0, COLS, 250), rng.uniform(0, ROWS, 250),
+                 rng.uniform(3, 9, 250)], axis=1)
