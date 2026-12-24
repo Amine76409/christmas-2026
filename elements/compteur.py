@@ -32,8 +32,13 @@ class Compteur:
     APRES = True
 
     def __init__(self, monde):
-        pass
+        self.fete = prochaine_fete(datetime.now())[2]
 
     def dessiner(self, scene, monde):
-        texte = ecrire(datetime.now())
+        maintenant = datetime.now()
+        fete = prochaine_fete(maintenant)[2]
+        if fete and not self.fete:
+            monde.minuit = True              # c'est l'heure : que la fête commence !
+        self.fete = fete
+        texte = ecrire(maintenant)
         scene.texte((scene.cols - len(texte)) // 2, 1, texte, (255, 225, 140), devant=True)

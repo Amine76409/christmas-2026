@@ -39,6 +39,9 @@ class Feux:
         self.eclats.ajouter((x, y, z), d, couleurs, rng.uniform(1.0, 2.2, n))
 
     def dessiner(self, scene, monde):
+        if monde.minuit:
+            monde.minuit = False
+            self.lancer(45, monde)             # le grand spectacle de minuit
         reste = []
         for f in self.fusees:
             x, _, z, haut, depart, couleur = f
