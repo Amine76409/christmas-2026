@@ -7,6 +7,7 @@ from elements.lumieres import Lumieres
 from elements.ciel import Ciel
 from elements.pere_noel import PereNoel
 from elements.train import Train
+from elements.bonhomme import Bonhomme
 
 ELEMENTS = [
     Sol,
@@ -15,6 +16,7 @@ ELEMENTS = [
     Lumieres,
     Cadeaux,
     Train,
+    Bonhomme,
     Boules,
     Etoile,
     Neige,
