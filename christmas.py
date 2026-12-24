@@ -122,3 +122,11 @@ def build_balls(count=45, per_ball=60):
         col.append(np.tile(colors[i % len(colors)], (per_ball, 1)))
         ids.append(np.full(per_ball, i))
     return np.vstack(pts), np.vstack(col), np.concatenate(ids)
+
+
+TREE = build_tree()
+GROUND = build_ground()
+STAR = build_star()
+GARLAND = build_garland()
+GIFTS = build_gifts()
+BALLS = build_balls()
