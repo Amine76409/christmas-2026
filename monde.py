@@ -9,6 +9,7 @@ class Monde:
         self.t = 0.0          # temps écoulé, en secondes
         self.forme = 0        # la forme du sapin (voir formes.py)
         self.eclat = 0.0      # 0 = décorations en place, 1 = envolées
+        self.note, self.rythme = -1, 0.0     # la note jouée et sa force
         self.minuit = False   # devient True quand la fête commence
         self.neige = 1.0      # force de la neige (0 = il ne neige pas)
         self.dt = 0.0         # temps depuis l'image d'avant

@@ -107,6 +107,7 @@ class App:
     def tick(self):
         debut = time.perf_counter()
         self.monde.avancer()
+        self.monde.note, self.monde.rythme = self.musique.rythme(self.monde.t)
         self.scene.camera.avancer(self.monde.dt)
         self.dessiner()
         self.afficher()

@@ -42,7 +42,7 @@ class Bonhomme:
         def placer(pts, rebond=0.0):
             return tourner(np.asarray(pts) * gonfle, a) + self.PLACE + [0, rebond, 0]
 
-        saut = abs(math.sin(monde.t * 3)) * 0.03
+        saut = abs(math.sin(monde.t * 3)) * 0.03 + monde.rythme * 0.09      # il danse !
         scene.points(placer(self.pts, saut), (240, 245, 255), scene.eclairer(self.nor, fixe=True))
         scene.points(placer(self.noir, saut), (25, 25, 30), 1.0, avance=0.05, lettre="@")
         scene.points(placer(self.nez, saut), (255, 140, 40), 1.0, avance=0.05, lettre="#")

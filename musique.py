@@ -77,6 +77,17 @@ def composer(numero):
 class Musique:
     def __init__(self):
         self.numero = -1          # -1 = silence
+        self.debut = 0.0
+        self.duree = 1.0
+        self.debuts = np.zeros(1)
+
+    def rythme(self, t):
+        """Renvoie (numéro de la note, force) : 1 quand une note commence, puis ça baisse."""
+        if self.numero < 0:
+            return -1, 0.0
+        place = (t - self.debut) % self.duree
+        i = int(np.searchsorted(self.debuts, place, "right")) - 1
+        return i, float(np.exp(-(place - self.debuts[i]) * 4))
 
     def suivante(self, t):
         """Morceau suivant, puis silence."""
@@ -86,7 +97,8 @@ class Musique:
         if self.numero >= len(MORCEAUX):
             self.arreter()
             return "musique coupée"
-        piste, _ = composer(self.numero)
+        piste, self.debuts = composer(self.numero)
+        self.duree = len(piste) / HZ
         fichier = Path(tempfile.gettempdir()) / f"christmas_2026_{self.numero}.wav"
         winsound.PlaySound(None, winsound.SND_PURGE)
         with wave.open(str(fichier), "wb") as f:
@@ -95,6 +107,7 @@ class Musique:
             f.setframerate(HZ)
             f.writeframes((piste * 32767).astype("<i2").tobytes())
         winsound.PlaySound(str(fichier), winsound.SND_ASYNC | winsound.SND_LOOP | winsound.SND_FILENAME)
+        self.debut = t
         return MORCEAUX[self.numero][0]
 
     def arreter(self):

@@ -33,6 +33,9 @@ class Lumieres:
         """Renvoie la couleur et la force de chaque ampoule."""
         t = monde.t
         couleurs = COULEURS[self.numero % 5]
+        if monde.note >= 0:                     # avec la musique : une couleur par note
+            allumees = (self.numero + monde.note) % 3 == 0
+            return couleurs, 0.15 + np.where(allumees, 1.1, 0.25) * monde.rythme
         if self.mode == 0:
             force = 0.35 + 0.65 * np.sin(self.place * 14 - t * 4) ** 2
         elif self.mode == 1:
