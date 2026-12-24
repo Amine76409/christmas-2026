@@ -232,3 +232,17 @@ def render(t):
     color[sr[empty], sc[empty]] = (230, 235, 250)
 
     return chars, color
+
+
+# ---------------- Fenêtre ----------------
+
+class App:
+    def __init__(self):
+        self.root = tk.Tk()
+        self.root.title("Christmas Tree 2026")
+        self.root.configure(bg=BG)
+        self.text = tk.Text(self.root, width=COLS, height=ROWS, bg=BG,
+                            font=FONT, bd=0, highlightthickness=0, wrap="none")
+        self.text.pack(padx=10, pady=10)
+        self.root.bind("<Escape>", lambda e: self.root.destroy())
+        self.root.mainloop()
