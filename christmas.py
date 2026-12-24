@@ -215,5 +215,9 @@ def render(t):
         order = np.argsort(-d)
         c, r, d, rgb, lum = c[order], r[order], d[order], rgb[order], lum[order]
         zbuf[r, c] = d
+        color[r, c] = rgb * lum[:, None]
+        level = np.clip((lum * (len(SHADES) - 1)).astype(int), 1, len(SHADES) - 1)
+        chars[r, c] = np.array(list(SHADES))[level]
+
 
     return chars, color
