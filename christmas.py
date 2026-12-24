@@ -211,5 +211,9 @@ def render(t):
         lum = np.concatenate([l[4] for l in layers])
         ok = (c >= 0) & (c < COLS) & (r >= 0) & (r < ROWS)
         c, r, d, rgb, lum = c[ok], r[ok], d[ok], rgb[ok], lum[ok]
+        # Z-buffer : on dessine du plus loin au plus proche, le plus proche gagne
+        order = np.argsort(-d)
+        c, r, d, rgb, lum = c[order], r[order], d[order], rgb[order], lum[order]
+        zbuf[r, c] = d
 
     return chars, color
