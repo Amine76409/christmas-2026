@@ -38,11 +38,11 @@ def build_tree(n=13000):
     return pts.astype(np.float32), col.astype(np.float32), n.astype(np.float32)
 
 
-def build_ground(n=6500):
+def build_ground(n=12000):
     a = rng.uniform(0, 2 * math.pi, n)
-    r = 1.2 * np.sqrt(rng.uniform(0, 1, n))
+    r = 2.0 * np.sqrt(rng.uniform(0, 1, n))
     pts = np.stack([r * np.cos(a), np.zeros(n), r * np.sin(a)], axis=1)
-    col = np.tile([200, 210, 225], (n, 1)) * rng.uniform(0.7, 1.0, n)[:, None]
+    col = np.tile([185, 205, 240], (n, 1)) * rng.uniform(0.7, 1.0, n)[:, None]
     return pts, col
 
 
@@ -102,3 +102,13 @@ def build_balls(count=45, per_ball=60):
         col.append(np.tile(colors[i % len(colors)], (per_ball, 1)))
         ids.append(np.full(per_ball, i))
     return np.vstack(pts), np.vstack(col), np.vstack(nor), np.concatenate(ids)
+
+
+def build_boite(larg, haut, long, n):
+    """Une boîte : (points, normales). Sert pour le train."""
+    p = rng.uniform(-1, 1, (n, 3))
+    lignes, face = np.arange(n), rng.integers(0, 3, n)
+    p[lignes, face] = np.sign(p[lignes, face])
+    normales = np.zeros((n, 3))
+    normales[lignes, face] = p[lignes, face]
+    return p * [larg / 2, haut / 2, long / 2], normales
