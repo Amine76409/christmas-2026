@@ -283,3 +283,7 @@ class App:
 
         self.t += 1 / FPS
         self.root.after(int(1000 / FPS), self.tick)
+
+
+if __name__ == "__main__":
+    App()
