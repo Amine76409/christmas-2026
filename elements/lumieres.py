@@ -4,6 +4,7 @@ import colorsys
 
 import numpy as np
 
+from elements.decorations import envoler
 from objets import tree_radius
 from reglages import T_GARLAND
 
@@ -44,7 +45,10 @@ class Lumieres:
         return couleurs, force
 
     def dessiner(self, scene, monde):
+        if monde.eclat > 0.93:
+            return
         ok = self.place < (monde.t - T_GARLAND) / 2.0
+        pts = envoler(self.pts[ok], monde)
         couleurs, force = self.allumer(monde)
-        scene.points(self.pts[ok], couleurs[ok], force[ok], avance=0.08, lettre="@")
-        scene.briller(self.pts[ok], couleurs[ok], force[ok] * 0.8)
+        scene.points(pts, couleurs[ok], force[ok], avance=0.08, lettre="@")
+        scene.briller(pts, couleurs[ok], force[ok] * 0.8)

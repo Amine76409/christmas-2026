@@ -45,7 +45,7 @@ class Message:
 
     def dessiner(self, scene, monde):
         age = monde.t - T_BALLS - 3
-        if age < 0 or not self.visible:
+        if age < 0 or not self.visible or monde.eclat > 0.5:
             return
         a = -monde.t * 0.25
         c, s = np.cos(a), np.sin(a)

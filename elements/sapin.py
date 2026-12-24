@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from formes import CENTRE, FORMES
 from objets import build_ground, build_tree, rng, tree_radius
 from reglages import T_GROUND, T_TREE
 
@@ -13,12 +14,51 @@ class Sapin:
         rayon = np.hypot(self.pts[:, 0], self.pts[:, 2]) / (tree_radius(self.pts[:, 1]) + 1e-6)
         self.seuil = rng.random(len(self.pts)) * 1.6 + (1 - np.clip(rayon, 0, 1)) * 2
         self.neige = 0.0
+        # La métamorphose : chaque point voyage de la forme d'avant à la nouvelle
+        self.formes = [(self.pts, self.col, self.nor)] + [self.preparer(f) for _, f in FORMES[1:]]
+        self.avant = self.formes[0]
+        self.debut = -99.0
+        self.retard = rng.random(len(self.pts))[:, None] * 0.8
+
+    def preparer(self, fabriquer):
+        pts, couleur = fabriquer(len(self.pts))
+        nor = pts / (np.linalg.norm(pts, axis=1, keepdims=True) + 1e-6)
+        col = np.array(couleur, np.float32) * rng.uniform(0.7, 1.0, (len(pts), 1))
+        return (pts + CENTRE).astype(np.float32), col.astype(np.float32), nor.astype(np.float32)
+
+    def suivant(self, monde):
+        self.avant = self.maintenant(monde)
+        monde.forme = (monde.forme + 1) % len(FORMES)
+        self.debut = monde.t
+        return FORMES[monde.forme][0]
+
+    def maintenant(self, monde):
+        """Où sont les points en ce moment : (positions, couleurs, normales)."""
+        forme = self.formes[monde.forme]
+        if monde.forme == 0:
+            forme = forme[0], self.enneiger(monde), forme[2]
+        age = monde.t - self.debut
+        if age > 2.6:
+            return forme
+        p = np.clip((age - self.retard) / 1.7, 0, 1)
+        p = p * p * (3 - 2 * p)                               # départ et arrivée en douceur
+        pts, col, nor = (a * (1 - p) + b * p for a, b in zip(self.avant, forme))
+        # Au milieu du voyage, les points s'envolent en tourbillon
+        vol = np.sin(np.pi * p[:, 0])
+        a = vol * 1.5
+        x, z = pts[:, 0] * (1 + vol * 0.6), pts[:, 2] * (1 + vol * 0.6)
+        pts = np.stack([x * np.cos(a) - z * np.sin(a), pts[:, 1] + vol * 0.25, x * np.sin(a) + z * np.cos(a)], 1)
+        return pts, col, nor
 
     def dessiner(self, scene, monde):
         # Le sapin pousse : on fait grandir les points de 0 à 1
         pousse = np.clip((monde.t - T_TREE) / 2.5, 0, 1) ** 0.7
         if pousse > 0:
-            scene.points(self.pts * pousse, self.enneiger(monde), scene.eclairer(self.nor))
+            pts, col, nor = self.maintenant(monde)
+            scene.points(pts * pousse, col, scene.eclairer(nor))
+        # Les décorations s'envolent quand ce n'est plus un sapin
+        but = 0.0 if monde.forme == 0 and monde.t - self.debut > 1.6 or monde.forme == 0 and self.debut < 0 else 1.0
+        monde.eclat += (but - monde.eclat) * min(1, monde.dt * 3.5)
 
     def enneiger(self, monde):
         """Plus le temps passe, plus le sapin devient blanc."""

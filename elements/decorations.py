@@ -11,6 +11,13 @@ from reglages import T_BALLS, T_GARLAND, T_GIFTS, T_STAR
 CONFETTIS = np.array([(255, 70, 70), (255, 215, 60), (80, 220, 120), (90, 160, 255), (240, 110, 240)])
 
 
+def envoler(pts, monde):
+    """Éloigne les décorations du sapin."""
+    if monde.eclat < 0.01:
+        return pts
+    return pts * [1 + monde.eclat * 2.5, 1, 1 + monde.eclat * 2.5] + [0, monde.eclat ** 2 * 1.5, 0]
+
+
 class Guirlande:
     def __init__(self, monde):
         self.pts, self.place = build_garland()
@@ -18,8 +25,10 @@ class Guirlande:
         self.nor /= np.linalg.norm(self.nor, axis=1, keepdims=True)
 
     def dessiner(self, scene, monde):
+        if monde.eclat > 0.93:
+            return
         ok = self.place < (monde.t - T_GARLAND) / 2.0       # elle se déroule du haut vers le bas
-        scene.points(self.pts[ok], (220, 30, 40), scene.eclairer(self.nor[ok]))
+        scene.points(envoler(self.pts[ok], monde), (220, 30, 40), scene.eclairer(self.nor[ok]))
 
 
 class Cadeaux:
@@ -71,8 +80,10 @@ class Boules:
         self.pts, self.col, self.nor, self.numero = build_balls()
 
     def dessiner(self, scene, monde):
+        if monde.eclat > 0.93:
+            return
         ok = self.numero < (monde.t - T_BALLS) * 12         # 12 boules par seconde
-        scene.points(self.pts[ok], self.col[ok], scene.eclairer(self.nor[ok]) * 1.1)
+        scene.points(envoler(self.pts[ok], monde), self.col[ok], scene.eclairer(self.nor[ok]) * 1.1)
 
 
 class Etoile:
@@ -80,7 +91,8 @@ class Etoile:
         self.pts, self.col = build_star()
 
     def dessiner(self, scene, monde):
-        if monde.t > T_STAR:
+        if monde.t > T_STAR and monde.eclat <= 0.93:
             eclat = 0.85 + 0.15 * math.sin(monde.t * 4)
-            scene.points(self.pts, self.col, eclat, fixe=True, avance=1.0)
-            scene.briller(self.pts[::12], (255, 200, 70), eclat * 0.5, fixe=True)
+            pts = self.pts + [0, monde.eclat * 2, 0]
+            scene.points(pts, self.col, eclat, fixe=True, avance=1.0)
+            scene.briller(pts[::12], (255, 200, 70), eclat * 0.5, fixe=True)
