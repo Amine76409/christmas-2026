@@ -105,3 +105,20 @@ def build_gifts():
         pts.append(p)
         col.append(c)
     return np.vstack(pts), np.vstack(col)
+
+
+def build_balls(count=45, per_ball=60):
+    """Des boules de couleur sur les branches. Renvoie aussi le numéro de chaque boule."""
+    colors = [(230, 40, 50), (50, 110, 230), (240, 190, 50), (230, 100, 180), (200, 200, 210)]
+    pts, col, ids = [], [], []
+    for i in range(count):
+        y = rng.uniform(0.25, 1.55)
+        a = rng.uniform(0, 2 * math.pi)
+        r = tree_radius(y) + 0.02
+        center = np.array([r * math.cos(a), y, r * math.sin(a)])
+        d = rng.normal(size=(per_ball, 3))
+        d = d / np.linalg.norm(d, axis=1, keepdims=True)
+        pts.append(center + d * 0.055)
+        col.append(np.tile(colors[i % len(colors)], (per_ball, 1)))
+        ids.append(np.full(per_ball, i))
+    return np.vstack(pts), np.vstack(col), np.concatenate(ids)
