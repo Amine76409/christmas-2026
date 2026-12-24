@@ -134,3 +134,22 @@ BALLS = build_balls()
 # La neige qui tombe (en coordonnées écran)
 SNOW = np.stack([rng.uniform(0, COLS, 250), rng.uniform(0, ROWS, 250),
                  rng.uniform(3, 9, 250)], axis=1)
+
+
+# ---------------- Rendu 3D -> caractères ----------------
+
+def project(pts, angle, spin=True):
+    """Tourne les points autour de l'axe vertical et les projette sur l'écran."""
+    x, y, z = pts[:, 0], pts[:, 1], pts[:, 2]
+    if spin:
+        c, s = math.cos(angle), math.sin(angle)
+        x, z = x * c - z * s, x * s + z * c
+    # On regarde un peu d'en haut
+    tilt = 0.45
+    y2 = (y - 0.9) * math.cos(tilt) - z * math.sin(tilt)
+    z2 = (y - 0.9) * math.sin(tilt) + z * math.cos(tilt)
+    depth = z2 + 4.0
+    f = 1.45 * ROWS / depth
+    col = (COLS / 2 + x * f * 2).astype(int)     # *2 car un caractère est 2x plus haut
+    row = (ROWS / 2 + 2 - y2 * f).astype(int)
+    return col, row, depth, x, z
