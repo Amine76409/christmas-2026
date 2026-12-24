@@ -203,5 +203,13 @@ def render(t):
     color = np.zeros((ROWS, COLS, 3))
     zbuf = np.full((ROWS, COLS), np.inf)
 
+    if layers:
+        c = np.concatenate([l[0] for l in layers])
+        r = np.concatenate([l[1] for l in layers])
+        d = np.concatenate([l[2] for l in layers])
+        rgb = np.concatenate([l[3] for l in layers])
+        lum = np.concatenate([l[4] for l in layers])
+        ok = (c >= 0) & (c < COLS) & (r >= 0) & (r < ROWS)
+        c, r, d, rgb, lum = c[ok], r[ok], d[ok], rgb[ok], lum[ok]
 
     return chars, color
