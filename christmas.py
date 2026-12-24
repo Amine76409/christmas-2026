@@ -5,6 +5,7 @@ Le sapin pousse, puis la neige au sol, l'étoile, la guirlande,
 les cadeaux et les boules apparaissent les uns après les autres.
 
 Lancer :  python christmas.py
+Aide    : touche H
 Options : python christmas.py --message "Joyeux Noël Maman"
 Quitter : touche Échap (ou fermer la fenêtre)
 """
@@ -24,16 +25,30 @@ from rendu import Lettres
 from souvenirs import Souvenirs
 
 
+AIDE = """\
+TIRER         tourner autour du sapin
+MOLETTE       zoom
+CLIC          ouvrir un cadeau
+
+M  métamorphose             E  explosion
+F  feux d'artifice          P  Père Noël
+L  lumières                 N  neige, tempête
+S  musique                  A  aurore boréale
+V  message                  X  photo
+G  GIF animé                F11  plein écran
+H  cacher cette aide        Échap  quitter"""
+
+
 class App:
     def __init__(self, options):
         self.root = tk.Tk()
-        self.root.title("Christmas Tree 2026")
+        self.root.title("Christmas 2026 — H pour l'aide")
         self.root.configure(bg=BG)
         self.toile = tk.Label(self.root, bd=0, bg=BG)
         self.toile.pack(expand=True)
         self.plein_ecran = False
         # Les touches : chaque lettre lance une action
-        self.touches = {"escape": self.root.destroy, "f11": self.changer_ecran, "l": lambda: self.changer("Lumieres"),
+        self.touches = {"escape": self.root.destroy, "h": self.changer_aide, "f11": self.changer_ecran, "l": lambda: self.changer("Lumieres"),
                         "n": lambda: self.changer("Neige"),
                         "f": lambda: self.changer("Feux"),
                         "v": lambda: self.changer("Message"),
@@ -45,6 +60,8 @@ class App:
                         "g": lambda: self.dire(self.souvenirs.filmer()),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
+        self.aide = tk.Label(self.root, text=AIDE, justify="left", bg="#1a0d12", fg="#ffe9a8",
+                             font=("Consolas", 11), padx=16, pady=12)
         self.depart = self.avant = (0, 0)
         self.monde = Monde()
         self.musique = Musique()
@@ -90,6 +107,12 @@ class App:
             self.construire(-(-larg // essai.larg), -(-haut // essai.haut), taille)
         else:
             self.construire(COLS, ROWS, TAILLE_LETTRE)
+
+    def changer_aide(self):
+        if self.aide.winfo_ismapped():
+            self.aide.place_forget()
+        else:
+            self.aide.place(x=16, y=16)
 
     def on_touche(self, event):
         action = self.touches.get(event.keysym.lower())
