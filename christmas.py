@@ -193,3 +193,8 @@ def render(t):
         shown = BALLS[2] < (t - T_BALLS) * 12           # 12 boules par seconde
         c, r, d, x, z = project(BALLS[0][shown], angle)
         layers.append((c, r, d, BALLS[1][shown], light(x, z) * 1.1))
+
+    if t > T_STAR:
+        pulse = 0.85 + 0.15 * math.sin(t * 4)
+        c, r, d, x, z = project(STAR[0], angle, spin=False)
+        layers.append((c, r, d - 1, STAR[1], np.full(len(c), pulse)))
