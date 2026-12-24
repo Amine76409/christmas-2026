@@ -30,3 +30,14 @@ T_BALLS = 8.0     # les boules
 
 SHADES = " .:-=+*#%@"     # du plus sombre au plus clair
 rng = np.random.default_rng(2026)
+
+
+# ---------------- Construction de la scène ----------------
+# Chaque objet = une liste de points 3D (x, y, z) + une couleur par point.
+# y est la hauteur (0 = le sol).
+
+def tree_radius(y):
+    """Rayon du sapin à la hauteur y (avec des 'étages' de branches)."""
+    h = (y - 0.15) / 1.55                       # 0 en bas, 1 en haut
+    tiers = (h * 6) % 1                         # 6 étages
+    return 0.85 * (1 - h) * (0.75 + 0.25 * tiers)
