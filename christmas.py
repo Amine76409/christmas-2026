@@ -41,3 +41,12 @@ def tree_radius(y):
     h = (y - 0.15) / 1.55                       # 0 en bas, 1 en haut
     tiers = (h * 6) % 1                         # 6 étages
     return 0.85 * (1 - h) * (0.75 + 0.25 * tiers)
+
+
+def build_tree(n=9000):
+    y = rng.uniform(0.15, 1.70, n)
+    a = rng.uniform(0, 2 * math.pi, n)
+    r = tree_radius(y) * np.sqrt(rng.uniform(0.6, 1.0, n))   # surtout en surface
+    pts = np.stack([r * np.cos(a), y, r * np.sin(a)], axis=1)
+    green = rng.uniform(0.6, 1.0, n)[:, None]
+    col = np.array([40, 190, 70]) * green + np.array([10, 10, 10])
