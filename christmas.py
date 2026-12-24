@@ -57,3 +57,11 @@ def build_tree(n=9000):
     trunk = np.stack([0.08 * np.cos(ta), ty, 0.08 * np.sin(ta)], axis=1)
     tcol = np.tile([110, 70, 40], (m, 1))
     return np.vstack([pts, trunk]), np.vstack([col, tcol])
+
+
+def build_ground(n=3500):
+    a = rng.uniform(0, 2 * math.pi, n)
+    r = 1.2 * np.sqrt(rng.uniform(0, 1, n))
+    pts = np.stack([r * np.cos(a), np.zeros(n), r * np.sin(a)], axis=1)
+    col = np.tile([200, 210, 225], (n, 1)) * rng.uniform(0.7, 1.0, n)[:, None]
+    return pts, col
