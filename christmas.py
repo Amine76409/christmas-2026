@@ -32,7 +32,8 @@ class App:
         self.toile.pack()
         # Les touches : chaque lettre lance une action
         self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres"),
-                        "n": lambda: self.changer("Neige")}
+                        "n": lambda: self.changer("Neige"),
+                        "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
         self.monde = Monde()
         self.scene = Scene(COLS, ROWS)

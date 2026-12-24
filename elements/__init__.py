@@ -5,6 +5,7 @@ from elements.neige import Neige
 from elements.sapin import Sapin, Sol
 from elements.lumieres import Lumieres
 from elements.ciel import Ciel
+from elements.pere_noel import PereNoel
 
 ELEMENTS = [
     Sol,
@@ -15,5 +16,6 @@ ELEMENTS = [
     Boules,
     Etoile,
     Neige,
+    PereNoel,
     Ciel,
 ]
