@@ -173,3 +173,8 @@ def render(t):
         pts = TREE[0] * scale
         c, r, d, x, z = project(pts, angle)
         layers.append((c, r, d, TREE[1], light(x, z)))
+
+    if t > T_GROUND:
+        keep = rng.random(len(GROUND[0])) < np.clip((t - T_GROUND) / 1.0, 0, 1)
+        c, r, d, x, z = project(GROUND[0][keep], angle)
+        layers.append((c, r, d, GROUND[1][keep], np.full(len(c), 0.8)))
