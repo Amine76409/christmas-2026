@@ -159,3 +159,17 @@ def light(x, z, y=None):
     """Éclairage simple : plus clair du côté de la lumière."""
     n = np.sqrt(x * x + z * z) + 1e-6
     return np.clip(0.65 + 0.4 * (x / n * 0.6 - z / n * 0.8), 0.35, 1.0)
+
+
+def render(t):
+    """Calcule une image au temps t : renvoie (caractères, couleurs)."""
+    angle = t * SPIN
+    layers = []   # liste de (col, row, profondeur, couleur, luminosité)
+
+    # Le sapin pousse : on fait grandir les points de 0 à 1
+    grow = np.clip((t - T_TREE) / 2.5, 0, 1)
+    if grow > 0:
+        scale = grow ** 0.7
+        pts = TREE[0] * scale
+        c, r, d, x, z = project(pts, angle)
+        layers.append((c, r, d, TREE[1], light(x, z)))
