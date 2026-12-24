@@ -17,7 +17,7 @@ def tree_radius(y):
     return 0.85 * (1 - h) * (0.75 + 0.25 * tiers)
 
 
-def build_tree(n=9000):
+def build_tree(n=13000):
     y = rng.uniform(0.15, 1.70, n)
     a = rng.uniform(0, 2 * math.pi, n)
     r = tree_radius(y) * np.sqrt(rng.uniform(0.6, 1.0, n))   # surtout en surface
@@ -30,10 +30,15 @@ def build_tree(n=9000):
     ta = rng.uniform(0, 2 * math.pi, m)
     trunk = np.stack([0.08 * np.cos(ta), ty, 0.08 * np.sin(ta)], axis=1)
     tcol = np.tile([110, 70, 40], (m, 1))
-    return np.vstack([pts, trunk]), np.vstack([col, tcol])
+    pts, col = np.vstack([pts, trunk]), np.vstack([col, tcol])
+    # Vers où regarde chaque point : vers l'extérieur, et un peu vers le haut
+    n = pts * [1, 0, 1]
+    n = n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-6)
+    n[:, 1] = 0.35
+    return pts.astype(np.float32), col.astype(np.float32), n.astype(np.float32)
 
 
-def build_ground(n=3500):
+def build_ground(n=6500):
     a = rng.uniform(0, 2 * math.pi, n)
     r = 1.2 * np.sqrt(rng.uniform(0, 1, n))
     pts = np.stack([r * np.cos(a), np.zeros(n), r * np.sin(a)], axis=1)
@@ -58,33 +63,33 @@ def build_garland(n=2500):
     a = s * 5 * 2 * math.pi
     r = tree_radius(y) + 0.03
     pts = np.stack([r * np.cos(a), y, r * np.sin(a)], axis=1)
-    col = np.tile([220, 30, 40], (n, 1))
-    return pts, col, s
+    return pts, s
 
 
 def build_gifts():
-    """Des cadeaux (cubes) autour du pied du sapin."""
+    """Des cadeaux (cubes) autour du pied du sapin : (centre, taille, points, couleurs, normales)."""
     colors = [(200, 30, 40), (40, 80, 200), (120, 50, 180), (30, 140, 90), (210, 160, 40)]
-    pts, col = [], []
+    cadeaux = []
     for i, color in enumerate(colors):
         a = i * 2 * math.pi / len(colors) + 0.4
-        cx, cz = 0.95 * math.cos(a), 0.95 * math.sin(a)
         size = rng.uniform(0.12, 0.18)
-        p = rng.uniform(-1, 1, (700, 3))
-        face = rng.integers(0, 3, 700)            # on met chaque point sur une face
-        p[np.arange(700), face] = np.sign(p[np.arange(700), face])
+        centre = np.array([0.95 * math.cos(a), size, 0.95 * math.sin(a)])
+        p = rng.uniform(-1, 1, (900, 3))
+        face = rng.integers(0, 3, 900)            # on met chaque point sur une face
+        lignes = np.arange(900)
+        p[lignes, face] = np.sign(p[lignes, face])
+        normales = np.zeros((900, 3))
+        normales[lignes, face] = p[lignes, face]
         ribbon = (np.abs(p[:, 0]) < 0.15) | (np.abs(p[:, 2]) < 0.15)
         c = np.where(ribbon[:, None], np.array([240, 220, 120]), np.array(color))
-        p = p * size + np.array([cx, size, cz])
-        pts.append(p)
-        col.append(c)
-    return np.vstack(pts), np.vstack(col)
+        cadeaux.append((centre, size, p * size + centre, c, normales))
+    return cadeaux
 
 
 def build_balls(count=45, per_ball=60):
     """Des boules de couleur sur les branches. Renvoie aussi le numéro de chaque boule."""
     colors = [(230, 40, 50), (50, 110, 230), (240, 190, 50), (230, 100, 180), (200, 200, 210)]
-    pts, col, ids = [], [], []
+    pts, col, nor, ids = [], [], [], []
     for i in range(count):
         y = rng.uniform(0.25, 1.55)
         a = rng.uniform(0, 2 * math.pi)
@@ -93,6 +98,7 @@ def build_balls(count=45, per_ball=60):
         d = rng.normal(size=(per_ball, 3))
         d = d / np.linalg.norm(d, axis=1, keepdims=True)
         pts.append(center + d * 0.055)
+        nor.append(d)
         col.append(np.tile(colors[i % len(colors)], (per_ball, 1)))
         ids.append(np.full(per_ball, i))
-    return np.vstack(pts), np.vstack(col), np.concatenate(ids)
+    return np.vstack(pts), np.vstack(col), np.vstack(nor), np.concatenate(ids)
