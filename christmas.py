@@ -153,3 +153,9 @@ def project(pts, angle, spin=True):
     col = (COLS / 2 + x * f * 2).astype(int)     # *2 car un caractère est 2x plus haut
     row = (ROWS / 2 + 2 - y2 * f).astype(int)
     return col, row, depth, x, z
+
+
+def light(x, z, y=None):
+    """Éclairage simple : plus clair du côté de la lumière."""
+    n = np.sqrt(x * x + z * z) + 1e-6
+    return np.clip(0.65 + 0.4 * (x / n * 0.6 - z / n * 0.8), 0.35, 1.0)
