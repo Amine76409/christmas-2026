@@ -29,7 +29,9 @@ class App:
         self.photo = ImageTk.PhotoImage("RGB", (COLS * self.lettres.larg, ROWS * self.lettres.haut))
         self.toile = tk.Label(self.root, image=self.photo, bd=0, bg=BG)
         self.toile.pack()
-        self.root.bind("<Escape>", lambda e: self.root.destroy())
+        # Les touches : chaque lettre lance une action
+        self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres")}
+        self.root.bind("<Key>", self.on_touche)
         self.monde = Monde()
         self.scene = Scene(COLS, ROWS)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
@@ -42,6 +44,22 @@ class App:
         self.root.bind("<Button-5>", lambda e: self.scene.camera.zoomer(-1))
         self.tick()
         self.root.mainloop()
+
+    def on_touche(self, event):
+        action = self.touches.get(event.keysym.lower())
+        if action:
+            action()
+
+    def element(self, nom):
+        """Retrouve un élément par son nom."""
+        return next(e for e in self.elements if type(e).__name__ == nom)
+
+    def changer(self, nom):
+        self.dire(self.element(nom).suivant(self.monde))
+
+    def dire(self, texte):
+        """Écrit un petit message dans le titre de la fenêtre."""
+        self.root.title(f"Christmas 2026 — {texte}")
 
     def on_appui(self, event):
         self.scene.camera.tenue = True
