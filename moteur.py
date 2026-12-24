@@ -42,6 +42,7 @@ class Scene:
         self.color = np.zeros((rows, cols, 3), np.float32)
         self.libre = np.ones((rows, cols), bool)          # cases encore vides
         self.paquets = []
+        self.voile = np.zeros((1, 1, 3), np.float32)      # lumière ajoutée dans le ciel (aurore)
         # Le halo : une petite image floue derrière les lettres
         self.halo = np.zeros((rows, cols // 2, 3), np.float32)
 
@@ -111,8 +112,9 @@ class Scene:
         large = np.asarray(brut.filter(ImageFilter.GaussianBlur(5)), np.float32)
         nuit = np.array([int(BG[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
         # Derrière chaque lettre, un peu de sa couleur
+        vide = self.libre[:, : 2 * brut.width : 2, None]           # l'aurore reste derrière les objets
         teinte = (self.color[:, : 2 * brut.width : 2] + self.color[:, 1 : 2 * brut.width : 2]) * 0.17
-        image = np.clip(nuit + teinte + serre * 1.6 + large * 3.0, 0, 255).astype(np.uint8)
+        image = np.clip(nuit + teinte + serre * 1.6 + large * 3.0 + self.voile * vide, 0, 255).astype(np.uint8)
         return Image.fromarray(image).resize(taille, Image.BICUBIC)
 
     def finir(self):

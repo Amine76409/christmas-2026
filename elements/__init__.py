@@ -11,6 +11,7 @@ from elements.bonhomme import Bonhomme
 from elements.feux import Feux
 from elements.message import Message
 from elements.compteur import Compteur
+from elements.aurore import Aurore
 
 ELEMENTS = [
     Sol,
@@ -24,6 +25,7 @@ ELEMENTS = [
     Message,
     Etoile,
     Neige,
+    Aurore,
     Feux,
     PereNoel,
     Ciel,

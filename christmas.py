@@ -37,6 +37,7 @@ class App:
                         "v": lambda: self.changer("Message"),
                         "m": lambda: self.changer("Sapin"),
                         "e": lambda: self.dire(self.element("Sapin").exploser(self.monde)),
+                        "a": lambda: self.changer("Aurore"),
                         "p": lambda: self.changer("PereNoel")}
         self.root.bind("<Key>", self.on_touche)
         self.depart = self.avant = (0, 0)
