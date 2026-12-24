@@ -29,13 +29,11 @@ class App:
         self.root = tk.Tk()
         self.root.title("Christmas Tree 2026")
         self.root.configure(bg=BG)
-        self.lettres = Lettres(TAILLE_LETTRE)
-        self.taille = (COLS * self.lettres.larg, ROWS * self.lettres.haut)
-        self.photo = ImageTk.PhotoImage("RGB", self.taille)
-        self.toile = tk.Label(self.root, image=self.photo, bd=0, bg=BG)
-        self.toile.pack()
+        self.toile = tk.Label(self.root, bd=0, bg=BG)
+        self.toile.pack(expand=True)
+        self.plein_ecran = False
         # Les touches : chaque lettre lance une action
-        self.touches = {"escape": self.root.destroy, "l": lambda: self.changer("Lumieres"),
+        self.touches = {"escape": self.root.destroy, "f11": self.changer_ecran, "l": lambda: self.changer("Lumieres"),
                         "n": lambda: self.changer("Neige"),
                         "f": lambda: self.changer("Feux"),
                         "v": lambda: self.changer("Message"),
@@ -52,7 +50,8 @@ class App:
         self.musique = Musique()
         self.souvenirs = Souvenirs()
         self.image = None         # la dernière image affichée
-        self.scene = Scene(COLS, ROWS)
+        self.scene = None
+        self.construire(COLS, ROWS, TAILLE_LETTRE)
         self.elements = [Element(self.monde) for Element in ELEMENTS]
         # La souris : tirer = tourner, molette = zoomer
         self.toile.bind("<Button-1>", self.on_appui)
@@ -68,6 +67,29 @@ class App:
         self.tick()
         self.root.mainloop()
         self.musique.arreter()
+
+    def construire(self, cols, rows, taille_lettre):
+        """Prépare l'image pour une taille de fenêtre."""
+        avant = self.scene
+        self.scene = Scene(cols, rows)
+        if avant:
+            self.scene.camera = avant.camera
+        self.lettres = Lettres(taille_lettre)
+        self.taille = (cols * self.lettres.larg, rows * self.lettres.haut)
+        self.photo = ImageTk.PhotoImage("RGB", self.taille)
+        self.toile.configure(image=self.photo)
+
+    def changer_ecran(self):
+        self.plein_ecran = not self.plein_ecran
+        self.root.attributes("-fullscreen", self.plein_ecran)
+        if self.plein_ecran:
+            # Des lettres plus grandes, juste assez pour remplir l'écran
+            larg, haut = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+            taille = max(8, round(TAILLE_LETTRE * haut / (ROWS * Lettres(TAILLE_LETTRE).haut)))
+            essai = Lettres(taille)
+            self.construire(-(-larg // essai.larg), -(-haut // essai.haut), taille)
+        else:
+            self.construire(COLS, ROWS, TAILLE_LETTRE)
 
     def on_touche(self, event):
         action = self.touches.get(event.keysym.lower())
