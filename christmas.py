@@ -225,5 +225,10 @@ def render(t):
     fallen = SNOW[:, 1] >= ROWS
     SNOW[fallen, 1] = 0
     SNOW[fallen, 0] = rng.uniform(0, COLS, fallen.sum())
+    sc = SNOW[:, 0].astype(int) % COLS
+    sr = SNOW[:, 1].astype(int)
+    empty = chars[sr, sc] == " "
+    chars[sr[empty], sc[empty]] = np.where(SNOW[empty, 2] > 6, "*", ".")
+    color[sr[empty], sc[empty]] = (230, 235, 250)
 
     return chars, color
